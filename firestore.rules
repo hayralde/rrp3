@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function estaLogado() { return request.auth != null; }
+    function meuPerfil() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function souAdmin() { return estaLogado() && meuPerfil().role == 'admin'; }
+    function souDono(uid) { return estaLogado() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if estaLogado();
+      allow create: if estaLogado(); // necessário para o fluxo de cadastro de colaborador/admin
+      allow update: if souAdmin() || (souDono(uid) && request.resource.data.role == resource.data.role);
+      allow delete: if souAdmin();
+    }
+
+    match /tasks/{taskId} {
+      allow read: if estaLogado();
+      allow create: if souAdmin();
+      allow update: if souAdmin() ||
+        (estaLogado() && resource.data.colaboradorUid == request.auth.uid);
+      allow delete: if souAdmin();
+    }
+
+    match /escalaFolga/{mes} {
+      allow read: if estaLogado();
+      allow write: if souAdmin();
+    }
+
+    match /notifications/{id} {
+      allow read: if estaLogado() && resource.data.destinatarioUid == request.auth.uid;
+      allow create: if estaLogado();
+      allow update: if estaLogado() && resource.data.destinatarioUid == request.auth.uid;
+      allow delete: if souAdmin();
+    }
+
+    match /config/{id} {
+      allow read: if estaLogado();
+      allow write: if souAdmin();
+    }
+  }
+}

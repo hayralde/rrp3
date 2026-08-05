@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão de Manutenção — Login</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="brand-mark"><span class="dot"></span><span>Manutenção Industrial</span></div>
+      <h1>Painel de Tarefas</h1>
+      <p>Entre com sua matrícula para acessar suas tarefas.</p>
+    </div>
+    <form class="login-form" id="loginForm">
+      <div class="login-error" id="loginError"></div>
+      <div class="field">
+        <label for="matricula">Matrícula (ou e-mail, se administrador)</label>
+        <input type="text" id="matricula" inputmode="numeric" placeholder="Ex: 779" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password" required>
+        <div class="hint">Senha inicial padrão = número da matrícula. Altere após o primeiro acesso.</div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="btnLogin">Entrar</button>
+    </form>
+    <div class="login-foot">SISTEMA DE GESTÃO DE TAREFAS · v1.0</div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errBox = document.getElementById('loginError');
+  const btn = document.getElementById('btnLogin');
+  errBox.classList.remove('show');
+  const matricula = document.getElementById('matricula').value.trim();
+  const senha = document.getElementById('senha').value;
+  btn.disabled = true; btn.textContent = 'Entrando...';
+  try {
+    const perfil = await AuthAPI.login(matricula, senha);
+    window.location.href = perfil.role === 'admin' ? 'admin.html' : 'colaborador.html';
+  } catch (err) {
+    let msg = 'Matrícula ou senha inválidas.';
+    if (err.message && err.message.includes('cadastrado')) msg = err.message;
+    if (err.message && err.message.includes('desativado')) msg = err.message;
+    errBox.textContent = msg;
+    errBox.classList.add('show');
+    btn.disabled = false; btn.textContent = 'Entrar';
+  }
+});
+
+// Se já estiver logado, redireciona automaticamente
+(async () => {
+  const perfil = await AuthAPI.aguardarUsuario();
+  if (perfil) window.location.href = perfil.role === 'admin' ? 'admin.html' : 'colaborador.html';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Admin — Gestão de Manutenção</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="spinner"></div><span>Carregando painel...</span>
+</div>
+
+<div class="app" id="app" style="display:none;">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="brand-mark"><span class="dot"></span><span>Elétrica &amp; Cogeração</span></div>
+      <h2>Manutenção</h2>
+      <small>PAINEL ADMINISTRADOR</small>
+    </div>
+    <nav class="nav" id="navMenu">
+      <a class="nav-item active" data-view="dashboard">📊 <span>Dashboard</span></a>
+      <a class="nav-item" data-view="tarefas">🛠️ <span>Tarefas</span></a>
+      <a class="nav-item" data-view="colaboradores">👷 <span>Colaboradores</span></a>
+      <a class="nav-item" data-view="escala">🗓️ <span>Escala de Folga</span></a>
+      <a class="nav-item" data-view="ranking">🏆 <span>Ranking</span></a>
+      <a class="nav-item" data-view="importar">⬇️ <span>Importar Dados</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar" id="avatarInit">A</div>
+        <div class="who">
+          <div class="name" id="userName">—</div>
+          <div class="role">Administrador</div>
+        </div>
+      </div>
+      <a class="logout-link" id="btnLogout">Sair do sistema</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="viewTitle">Dashboard</h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="notifBtn" title="Notificações">🔔<span class="dot-alert" id="notifDot" style="display:none;"></span></button>
+        <button class="btn btn-primary btn-sm" id="btnNovaTarefa">+ Nova tarefa</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===================== DASHBOARD ===================== -->
+      <section id="view-dashboard">
+        <div class="grid grid-4" id="statCards"></div>
+        <div class="grid grid-2" style="margin-top:20px;">
+          <div class="card">
+            <div class="panel-title"><h3>Tarefas por status</h3></div>
+            <canvas id="chartStatus" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="panel-title"><h3>Tarefas por prioridade</h3></div>
+            <canvas id="chartPrioridade" height="220"></canvas>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="panel-title"><h3>Tarefas por colaborador</h3></div>
+          <canvas id="chartColaborador" height="110"></canvas>
+        </div>
+      </section>
+
+      <!-- ===================== TAREFAS ===================== -->
+      <section id="view-tarefas" style="display:none;">
+        <div class="filters-bar">
+          <select id="fColaborador"><option value="">Todos colaboradores</option></select>
+          <select id="fPrioridade">
+            <option value="">Todas prioridades</option>
+            <option value="1">Alta</option><option value="2">Média</option><option value="3">Baixa</option>
+          </select>
+          <select id="fStatus">
+            <option value="">Todos status</option>
+            <option value="pendente">Pendente</option>
+            <option value="andamento">Em andamento</option>
+            <option value="aguardando">Aguardando aprovação</option>
+            <option value="aprovada">Aprovada</option>
+            <option value="reprovada">Reprovada</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+          <input type="date" id="fData">
+          <div class="spacer"></div>
+          <button class="btn btn-ghost btn-sm" id="btnLimparFiltros">Limpar filtros</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>OS</th><th>Prioridade</th><th>Título / Descrição</th><th>Colaborador</th>
+                <th>Prazo</th><th>Status</th><th></th>
+              </tr></thead>
+              <tbody id="tarefasBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="tarefasVazio" style="display:none;">
+            <div class="glyph">🗂️</div><h4>Nenhuma tarefa encontrada</h4><p>Ajuste os filtros ou crie uma nova tarefa.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== COLABORADORES ===================== -->
+      <section id="view-colaboradores" style="display:none;">
+        <div class="flex-between" style="margin-bottom:14px;">
+          <span class="text-dim" style="font-size:13px;">Cadastre colaboradores para distribuir tarefas e controlar acessos.</span>
+          <button class="btn btn-primary btn-sm" id="btnNovoColaborador">+ Novo colaborador</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Matrícula</th><th>Nome</th><th>Pontos</th><th>Tarefas ativas</th><th>Status</th><th></th></tr></thead>
+              <tbody id="colaboradoresBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== ESCALA DE FOLGA ===================== -->
+      <section id="view-escala" style="display:none;">
+        <div class="filters-bar">
+          <select id="fMesEscala"></select>
+          <div class="spacer"></div>
+          <span class="folga-flag">F = Folga</span>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <div class="escala-grid" id="escalaGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== RANKING ===================== -->
+      <section id="view-ranking" style="display:none;">
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="panel-title"><h3>Ranking geral (acumulado)</h3><span class="sub">pontos totais</span></div>
+            <div id="rankingGeral"></div>
+          </div>
+          <div class="card">
+            <div class="panel-title">
+              <h3>Ranking mensal — Top 10</h3>
+              <select id="fMesRanking" style="background:var(--bg-alt); border:1px solid var(--line); color:var(--text); border-radius:6px; padding:4px 8px; font-size:12px;"></select>
+            </div>
+            <div id="rankingMensal"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== IMPORTAR DADOS ===================== -->
+      <section id="view-importar" style="display:none;">
+        <div class="card" style="max-width:640px;">
+          <div class="panel-title"><h3>Importação inicial de dados</h3></div>
+          <p class="text-dim" style="font-size:13.5px; line-height:1.6;">
+            Importa de uma vez: os <strong>17 colaboradores</strong> da escala de folga,
+            a <strong>escala de folga completa</strong> (agosto a dezembro/2026) e as
+            <strong>38 tarefas pendentes</strong> extraídas da planilha de elétrica, já
+            distribuídas automaticamente para o colaborador correspondente sempre que
+            o nome pôde ser identificado.
+          </p>
+          <p class="hint">A senha inicial de cada colaborador é o número da própria matrícula. A operação não duplica dados já importados.</p>
+          <button class="btn btn-primary" id="btnImportar" style="margin-top:10px;">Executar importação</button>
+          <div id="importLog" class="mono" style="margin-top:14px; font-size:11.5px; color:var(--text-dim); max-height:220px; overflow-y:auto; white-space:pre-line;"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NOVA/EDITAR TAREFA ===================== -->
+<div class="modal-overlay" id="modalTarefa">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTarefaTitulo">Nova tarefa</h3><button class="modal-close" data-close="modalTarefa">×</button></div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label>Nº da OS (opcional)</label><input type="text" id="tOs"></div>
+        <div class="field"><label>Prioridade</label>
+          <select id="tPrioridade"><option value="1">1 — Alta</option><option value="2" selected>2 — Média</option><option value="3">3 — Baixa</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Título</label><input type="text" id="tTitulo" placeholder="Ex: Trocar sensor de nível da dorna 02"></div>
+      <div class="field"><label>Descrição</label><textarea id="tDescricao" rows="3" placeholder="Detalhes da atividade..."></textarea></div>
+      <div class="field-row">
+        <div class="field"><label>Colaborador</label><select id="tColaborador"><option value="">A definir</option></select></div>
+        <div class="field"><label>Prazo</label><input type="date" id="tPrazo"></div>
+      </div>
+      <div id="tFolgaAviso" class="hint" style="color:#ffb27a; display:none;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalTarefa">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarTarefa">Salvar tarefa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: DETALHE DA TAREFA ===================== -->
+<div class="modal-overlay" id="modalDetalhe">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head"><h3 id="detTitulo">Tarefa</h3><button class="modal-close" data-close="modalDetalhe">×</button></div>
+    <div class="modal-body" id="detBody"></div>
+    <div class="modal-foot" id="detFooter"></div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NOVO COLABORADOR ===================== -->
+<div class="modal-overlay" id="modalColaborador">
+  <div class="modal">
+    <div class="modal-head"><h3>Novo colaborador</h3><button class="modal-close" data-close="modalColaborador">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Matrícula</label><input type="text" id="cMatricula" placeholder="Ex: 320"></div>
+      <div class="field"><label>Nome completo</label><input type="text" id="cNome" placeholder="Ex: JOÃO DA SILVA"></div>
+      <div class="hint">A senha inicial de acesso será o número da matrícula.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalColaborador">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarColaborador">Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: REATRIBUIR ===================== -->
+<div class="modal-overlay" id="modalReatribuir">
+  <div class="modal">
+    <div class="modal-head"><h3>Reatribuir tarefa</h3><button class="modal-close" data-close="modalReatribuir">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Novo colaborador</label><select id="rColaborador"></select></div>
+      <div id="rFolgaAviso" class="hint" style="color:#ffb27a; display:none;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalReatribuir">Cancelar</button>
+      <button class="btn btn-primary" id="btnConfirmarReatribuir">Reatribuir</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/gamification.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/seed-data.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configuração inicial — Gestão de Manutenção</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="brand-mark"><span class="dot"></span><span>Configuração inicial</span></div>
+      <h1>Criar administrador</h1>
+      <p>Esta página só funciona uma vez, enquanto não existir nenhum administrador cadastrado no sistema.</p>
+    </div>
+    <form class="login-form" id="setupForm">
+      <div class="login-error" id="setupError"></div>
+      <div class="field"><label>Nome do administrador</label><input type="text" id="sNome" placeholder="Seu nome" required></div>
+      <div class="field"><label>E-mail de acesso</label><input type="email" id="sEmail" placeholder="voce@empresa.com" required></div>
+      <div class="field"><label>Senha</label><input type="password" id="sSenha" placeholder="Mínimo 6 caracteres" required></div>
+      <button type="submit" class="btn btn-primary btn-block" id="btnSetup">Criar acesso de administrador</button>
+    </form>
+    <div class="login-foot">Depois de criado, exclua ou proteja este arquivo (setup.html) do seu deploy.</div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script>
+document.getElementById('setupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errBox = document.getElementById('setupError');
+  const btn = document.getElementById('btnSetup');
+  errBox.classList.remove('show');
+  btn.disabled = true; btn.textContent = 'Verificando...';
+  try {
+    const existentes = await db.collection('users').where('role', '==', 'admin').limit(1).get();
+    if (!existentes.empty) {
+      throw new Error('Já existe um administrador cadastrado. Use a tela de login normal.');
+    }
+    btn.textContent = 'Criando...';
+    const nome = document.getElementById('sNome').value.trim();
+    const email = document.getElementById('sEmail').value.trim();
+    const senha = document.getElementById('sSenha').value;
+    const cred = await auth.createUserWithEmailAndPassword(email, senha);
+    await db.collection('users').doc(cred.user.uid).set({
+      uid: cred.user.uid, nome, matricula: 'ADMIN', role: 'admin', ativo: true,
+      pontos: 0, criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    window.location.href = 'admin.html';
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.add('show');
+    btn.disabled = false; btn.textContent = 'Criar acesso de administrador';
+  }
+});
+</script>
+</body>
+</html>

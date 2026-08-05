@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minhas Tarefas — Gestão de Manutenção</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="spinner"></div><span>Carregando suas tarefas...</span>
+</div>
+
+<div class="app" id="app" style="display:none;">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="brand-mark"><span class="dot"></span><span>Elétrica &amp; Cogeração</span></div>
+      <h2>Minhas Tarefas</h2>
+      <small>PAINEL DO COLABORADOR</small>
+    </div>
+    <nav class="nav" id="navMenu">
+      <a class="nav-item active" data-view="tarefas">🛠️ <span>Minhas tarefas</span></a>
+      <a class="nav-item" data-view="ranking">🏆 <span>Meu desempenho</span></a>
+      <a class="nav-item" data-view="folgas">🗓️ <span>Minhas folgas</span></a>
+      <a class="nav-item" data-view="conta">👤 <span>Minha conta</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar" id="avatarInit">A</div>
+        <div class="who">
+          <div class="name" id="userName">—</div>
+          <div class="role" id="userMatricula">—</div>
+        </div>
+      </div>
+      <a class="logout-link" id="btnLogout">Sair do sistema</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="viewTitle">Minhas tarefas</h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="notifBtn" title="Notificações">🔔<span class="dot-alert" id="notifDot" style="display:none;"></span></button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===================== MINHAS TAREFAS ===================== -->
+      <section id="view-tarefas">
+        <div class="filters-bar">
+          <select id="fStatus">
+            <option value="">Todos status</option>
+            <option value="pendente">Pendente</option>
+            <option value="andamento">Em andamento</option>
+            <option value="aguardando">Aguardando aprovação</option>
+            <option value="aprovada">Aprovada</option>
+            <option value="reprovada">Reprovada</option>
+          </select>
+          <select id="fPrioridade">
+            <option value="">Todas prioridades</option>
+            <option value="1">Alta</option><option value="2">Média</option><option value="3">Baixa</option>
+          </select>
+        </div>
+        <div id="tarefasLista"></div>
+        <div class="empty-state" id="tarefasVazio" style="display:none;">
+          <div class="glyph">✅</div><h4>Nenhuma tarefa por aqui</h4><p>Você está em dia com suas atividades.</p>
+        </div>
+      </section>
+
+      <!-- ===================== MEU DESEMPENHO ===================== -->
+      <section id="view-ranking" style="display:none;">
+        <div class="grid grid-3" style="margin-bottom:18px;">
+          <div class="card stat-card c-amber"><div class="stat-bar"></div><div class="stat-label">Meus pontos</div><div class="stat-value" id="meusPontos">0</div></div>
+          <div class="card stat-card c-green"><div class="stat-bar"></div><div class="stat-label">Minha posição no ranking</div><div class="stat-value" id="minhaPosicao">—</div></div>
+          <div class="card stat-card c-blue"><div class="stat-bar"></div><div class="stat-label">Tarefas aprovadas</div><div class="stat-value" id="minhasAprovadas">0</div></div>
+        </div>
+        <div class="card">
+          <div class="panel-title"><h3>Top 10 colaboradores do mês</h3></div>
+          <div id="rankingMensal"></div>
+        </div>
+      </section>
+
+      <!-- ===================== MINHAS FOLGAS ===================== -->
+      <section id="view-folgas" style="display:none;">
+        <div class="card">
+          <div class="panel-title"><h3 id="folgasTitulo">Escala de folga</h3></div>
+          <div id="folgasLista"></div>
+        </div>
+      </section>
+
+      <!-- ===================== MINHA CONTA ===================== -->
+      <section id="view-conta" style="display:none;">
+        <div class="card content-narrow">
+          <div class="panel-title"><h3>Alterar senha</h3></div>
+          <div class="field"><label>Nova senha</label><input type="password" id="novaSenha" placeholder="Mínimo 6 caracteres"></div>
+          <button class="btn btn-primary" id="btnTrocarSenha" style="margin-top:8px;">Salvar nova senha</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: ATUALIZAR TAREFA ===================== -->
+<div class="modal-overlay" id="modalTarefa">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-head"><h3 id="mtTitulo">Tarefa</h3><button class="modal-close" data-close="modalTarefa">×</button></div>
+    <div class="modal-body">
+      <div class="flex gap-8" id="mtBadges" style="flex-wrap:wrap;"></div>
+      <p class="text-dim" id="mtDescricao" style="font-size:13.5px; line-height:1.6;"></p>
+
+      <div class="field">
+        <label>Observação</label>
+        <textarea id="mtObservacao" rows="2" placeholder="Descreva o que foi feito, dificuldades, materiais usados..."></textarea>
+      </div>
+
+      <div>
+        <label class="text-faint" style="font-size:11px; text-transform:uppercase;">Fotos (máx. 10)</label>
+        <div class="photo-grid" id="mtFotos" style="margin-top:8px;"></div>
+        <div class="upload-box" id="mtUploadBox" style="margin-top:8px;">📷 Toque para anexar fotos</div>
+        <input type="file" id="mtFileInput" accept="image/*" multiple style="display:none;">
+      </div>
+
+      <div id="mtObsAntigas"></div>
+    </div>
+    <div class="modal-foot" id="mtFooter"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/gamification.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/colaborador.js"></script>
+</body>
+</html>
