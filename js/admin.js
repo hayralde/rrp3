@@ -431,7 +431,7 @@ async function salvarColaborador() {
   btn.disabled = true; btn.textContent = 'Cadastrando...';
   try {
     await UsersAPI.criarColaborador({ matricula, nome });
-    toast('Colaborador cadastrado.', `Senha inicial: ${matricula}`, 'success');
+    toast('Colaborador cadastrado.', `Senha inicial: ${senhaInicialDaMatricula(matricula)}`, 'success');
     document.getElementById('modalColaborador').classList.remove('show');
     document.getElementById('cMatricula').value = ''; document.getElementById('cNome').value = '';
     await carregarTudo(); renderColaboradores();
