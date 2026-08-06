@@ -53,6 +53,14 @@ function situacaoPrazo(prazoTs, status) {
   return 'on-time';
 }
 
+// Gera uma senha inicial previsível a partir da matrícula, sempre com pelo
+// menos 6 caracteres (exigência mínima do Firebase Authentication).
+// Ex.: matrícula "88" -> "mnt088" · matrícula "779" -> "mnt779"
+function senhaInicialDaMatricula(matricula) {
+  const numero = String(matricula).trim().padStart(3, '0');
+  return `mnt${numero}`;
+}
+
 // ---------- USERS ----------
 const UsersAPI = {
   async listar() {
@@ -65,7 +73,7 @@ const UsersAPI = {
   },
   async criarColaborador({ matricula, nome, role = 'colaborador' }) {
     const email = matriculaParaEmail(matricula);
-    const senhaProvisoria = String(matricula);
+    const senhaProvisoria = senhaInicialDaMatricula(matricula);
     // cria em um app secundário para não deslogar o admin atual
     const secApp = firebase.apps.find(a => a.name === 'secundario') ||
       firebase.initializeApp(firebaseConfig, 'secundario');
