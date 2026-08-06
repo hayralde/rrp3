@@ -1,14 +1,13 @@
 // =============================================================================
 // CONFIGURAÇÃO DO FIREBASE
 // =============================================================================
-// 1. Acesse https://console.firebase.google.com e crie um projeto (gratuito).
-// 2. Em "Configurações do projeto" > "Geral" > "Seus apps", crie um app Web
-//    e copie o objeto de configuração para substituir o abaixo.
-// 3. Ative no menu "Build":
-//      - Authentication -> Sign-in method -> ative "E-mail/senha"
-//      - Firestore Database -> criar banco (modo produção)
-// 4. Veja o README.md na raiz do projeto para as regras de segurança
-//    recomendadas do Firestore.
+// Projeto: RRP3 (rrp3-d40a6)
+//
+// Ative no Firebase Console:
+//      - Authentication -> Sign-in method -> "E-mail/senha" (já ativado)
+//      - Firestore Database -> criar banco (já criado)
+// Veja o README.md na raiz do projeto para as regras de segurança
+// recomendadas do Firestore.
 //
 // OBS: este projeto NÃO usa o Firebase Storage (anexo de fotos foi removido
 // porque exige o plano pago Blaze). Os colaboradores registram observações
@@ -16,12 +15,12 @@
 // =============================================================================
 
 const firebaseConfig = {
-  apiKey: "COLE_AQUI_SUA_API_KEY",
-  authDomain: "SEU-PROJETO.firebaseapp.com",
-  projectId: "SEU-PROJETO",
-  storageBucket: "SEU-PROJETO.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:xxxxxxxxxxxxxxxx"
+  apiKey: "AIzaSyAvt9pAk5R-oMnFVNzRxbay7enEKpRZ_0E",
+  authDomain: "rrp3-d40a6.firebaseapp.com",
+  projectId: "rrp3-d40a6",
+  storageBucket: "rrp3-d40a6.firebasestorage.app",
+  messagingSenderId: "257146887086",
+  appId: "1:257146887086:web:1f908c7e842f77813ec63f"
 };
 
 // Inicialização (SDK compat, carregado via <script> nas páginas HTML)
