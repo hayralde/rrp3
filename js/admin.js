@@ -290,7 +290,6 @@ async function abrirDetalheTarefa(id) {
   const t = await TasksAPI.obter(id);
   document.getElementById('detTitulo').textContent = `OS ${t.os || '—'} · ${t.titulo}`;
 
-  const fotos = (t.fotos || []).map(f => `<div class="photo-thumb"><img src="${f.url}" alt="${f.nome}"></div>`).join('');
   const obs = (t.observacoes || []).slice().reverse().map(o => `
     <div style="padding:8px 0; border-bottom:1px solid var(--line-soft);">
       <div style="font-size:13px;">${o.texto}</div>
@@ -314,7 +313,6 @@ async function abrirDetalheTarefa(id) {
       <div><label class="text-faint" style="font-size:11px; text-transform:uppercase;">Colaborador</label><div style="font-size:13.5px;">${t.colaboradorNome || 'A definir'}</div></div>
       <div><label class="text-faint" style="font-size:11px; text-transform:uppercase;">Criado por</label><div style="font-size:13.5px;">${t.criadoPor || '—'}</div></div>
     </div>
-    ${fotos ? `<div><label class="text-faint" style="font-size:11px; text-transform:uppercase;">Fotos anexadas</label><div class="photo-grid" style="margin-top:8px;">${fotos}</div></div>` : ''}
     <div>
       <label class="text-faint" style="font-size:11px; text-transform:uppercase;">Observações</label>
       <div style="margin-top:6px;">${obs}</div>

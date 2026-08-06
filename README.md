@@ -1,7 +1,9 @@
 # Sistema de Gestão de Tarefas — Manutenção Industrial (Elétrica & Cogeração)
 
 Sistema web leve, responsivo, feito em HTML5 + CSS3 + JavaScript puro, com
-Firebase (Authentication, Firestore e Storage). Já vem com os dados reais da
+Firebase (Authentication e Firestore, ambos no plano gratuito Spark — o
+sistema **não usa Firebase Storage**, então não anexa fotos, apenas
+observações em texto). Já vem com os dados reais da
 sua operação prontos para importar: os 17 colaboradores e a escala de folga
 (ago–dez/2026) do arquivo `escala-folga-backup-2026-08-05.json`, e as 38
 tarefas pendentes da planilha `PENDENCIAS_ELETRICA.xlsx`, já distribuídas
@@ -17,26 +19,24 @@ admin.html            → painel do administrador
 colaborador.html      → painel do colaborador
 css/style.css         → identidade visual
 js/firebase-config.js → configuração do Firebase (edite aqui)
-js/db.js               → acesso a Firestore/Storage (tarefas, usuários, escala, notificações)
+js/db.js               → acesso ao Firestore (tarefas, usuários, escala, notificações)
 js/auth.js              → login/sessão
 js/admin.js               → lógica do painel admin
 js/colaborador.js          → lógica do painel colaborador
 js/gamification.js          → ranking e medalhas
 js/notifications.js          → sino de notificações e toasts
 js/seed-data.js               → dados reais (colaboradores, escala, tarefas) para importação
-firestore.rules / storage.rules → regras de segurança recomendadas
+firestore.rules                → regras de segurança recomendadas
 ```
 
 ## 2. Criar e configurar o projeto Firebase
 
-1. Acesse [console.firebase.google.com](https://console.firebase.google.com) → **Criar projeto** (o plano gratuito Spark atende bem este sistema).
-2. Em **Compilação → Authentication → Sign-in method**, ative o provedor **E-mail/senha**.
-3. Em **Compilação → Firestore Database**, clique em **Criar banco de dados** (modo produção, região mais próxima, ex. `southamerica-east1`).
-4. Em **Compilação → Storage**, clique em **Começar** para ativar o armazenamento das fotos.
-5. Em **Configurações do projeto → Geral → Seus apps**, clique no ícone `</>` para registrar um app Web e copie o objeto `firebaseConfig`.
-6. Cole esse objeto em `js/firebase-config.js`, substituindo os valores de exemplo.
-7. Em **Firestore Database → Regras**, cole o conteúdo de `firestore.rules` e publique.
-8. Em **Storage → Regras**, cole o conteúdo de `storage.rules` e publique.
+1. Acesse [console.firebase.google.com](https://console.firebase.google.com) → **Criar projeto** (o plano gratuito Spark atende bem este sistema — não é necessário fazer upgrade para nenhum plano pago).
+2. Em **Authentication → Sign-in method**, ative o provedor **E-mail/senha**.
+3. Em **Firestore Database**, clique em **Criar banco de dados** (modo produção, região mais próxima, ex. `southamerica-east1`).
+4. Em **Configurações do projeto → Geral → Seus apps**, clique no ícone `</>` para registrar um app Web e copie o objeto `firebaseConfig`.
+5. Cole esse objeto em `js/firebase-config.js`, substituindo os valores de exemplo.
+6. Em **Firestore Database → Regras**, cole o conteúdo de `firestore.rules` e publique.
 
 ## 3. Criar o primeiro administrador
 
@@ -97,7 +97,7 @@ python3 -m http.server 8080
 `Pendente → Em andamento → Aguardando aprovação → Aprovada ou Reprovada`
 
 - O colaborador só pode **iniciar** (Pendente → Em andamento) e **concluir**
-  (Em andamento → Aguardando aprovação, com observações e até 10 fotos).
+  (Em andamento → Aguardando aprovação, com observações em texto).
 - O administrador **aprova** (gera pontos de gamificação) ou **reprova**
   (com motivo, o colaborador pode retomar a tarefa) tarefas aguardando
   aprovação, além de poder **reabrir**, **reatribuir**, **cancelar** ou

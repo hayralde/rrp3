@@ -1,5 +1,5 @@
 // =============================================================================
-// db.js — Camada de acesso a dados (Firestore + Storage)
+// db.js — Camada de acesso a dados (Firestore)
 // =============================================================================
 
 const STATUS = {
@@ -106,7 +106,6 @@ const TasksAPI = {
       colaboradorMatricula: dados.colaboradorMatricula || null,
       status: STATUS.PENDENTE,
       observacoes: [],
-      fotos: [],
       historico: [{
         de: null, para: STATUS.PENDENTE, por: autor?.nome || 'Sistema',
         data: new Date().toISOString(), obs: 'Tarefa criada'
@@ -238,23 +237,6 @@ const TasksAPI = {
     }
   },
 
-  async uploadFoto(taskId, file) {
-    const path = `tarefas/${taskId}/${Date.now()}_${file.name}`;
-    const ref = storage.ref().child(path);
-    await ref.put(file);
-    const url = await ref.getDownloadURL();
-    const fotoObj = { url, path, nome: file.name };
-    await db.collection('tasks').doc(taskId).update({
-      fotos: firebase.firestore.FieldValue.arrayUnion(fotoObj)
-    });
-    return fotoObj;
-  },
-  async removerFoto(taskId, fotoObj) {
-    try { await storage.ref().child(fotoObj.path).delete(); } catch (e) { /* ignora */ }
-    await db.collection('tasks').doc(taskId).update({
-      fotos: firebase.firestore.FieldValue.arrayRemove(fotoObj)
-    });
-  }
 };
 
 // ---------- NOTIFICATIONS ----------
