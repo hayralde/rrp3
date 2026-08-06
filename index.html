@@ -20,11 +20,11 @@
       <div class="field">
         <label for="matricula">Matrícula (ou e-mail, se administrador)</label>
         <input type="text" id="matricula" inputmode="numeric" placeholder="Ex: 779" autocomplete="username" required>
+        <div class="hint">Senha inicial padrão: <span class="mono">mnt</span> + matrícula com 3 dígitos (ex: matrícula 779 → senha mnt779). Altere após o primeiro acesso.</div>
       </div>
       <div class="field">
         <label for="senha">Senha</label>
         <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password" required>
-        <div class="hint">Senha inicial padrão = número da matrícula. Altere após o primeiro acesso.</div>
       </div>
       <button type="submit" class="btn btn-primary btn-block" id="btnLogin">Entrar</button>
     </form>
